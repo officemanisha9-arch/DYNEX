@@ -6,7 +6,9 @@
 <?php
 error_reporting(1);
 ini_set('display_errors', 1);
+
 use PHPMailer\PHPMailer\PHPMailer;
+
 require_once("conection.php");
 // require('PHPMailer/EncrptyModel.php');
 if (isset($_POST['submitRegister'])) {
@@ -21,6 +23,7 @@ if (isset($_POST['submitRegister'])) {
         $loginPassword = mysqli_real_escape_string($con, $_POST['password']);
         $trnPassword = mysqli_real_escape_string($con, $_POST['trnPassword']);
         $countryId = mysqli_real_escape_string($con, $_POST['countryId']);
+        $legPosition = mysqli_real_escape_string($con, $_POST['legPosition']);
         $d = date("Y-m-d H:i:s");
         $dt = date("Y-m-d");
 
@@ -30,6 +33,7 @@ if (isset($_POST['submitRegister'])) {
             empty($loginPassword) ||
             empty($trnPassword) ||
             empty($countryId) ||
+            empty($legPosition) ||
             empty($emailId)
         ) {
             echo "<script>alert('All required fields must be filled and valid!');history.go(-1);</script>";
@@ -83,13 +87,22 @@ if (isset($_POST['submitRegister'])) {
         $val = mysqli_fetch_array($query);
         $placeholder_id = $val[0];
 
+        $query = "SELECT member_id FROM meddolic_user_details WHERE placeholderId='$placeholder_id' AND legPosition='$legPosition'";
+        $result = mysqli_query($con, $query);
+        $val1 = mysqli_fetch_array($result);
+        while ($val1[0]) {
+            $placeholder_id = $val1[0];
+            $query = "SELECT member_id FROM meddolic_user_details WHERE placeholderId='$placeholder_id' AND legPosition='$legPosition'";
+            $result = mysqli_query($con, $query);
+            $val1 = mysqli_fetch_array($result);
+        }
         $placeholderMemberId = $placeholder_id;
 
         $querySponser = mysqli_query($con, "SELECT member_id from meddolic_user_details where user_id='$sponser_id'");
         $valSponser = mysqli_fetch_array($querySponser);
         $sponser_member_id = $valSponser[0];
 
-        $queryInsert = mysqli_query($con, "INSERT INTO meddolic_user_details (name,email_id,phone,password,trnPassword,sponser_id,date_time,countryId) VALUES ('$name','$emailId','$phone','$loginPassword','$trnPassword','$sponser_member_id','$d','$countryId')");
+        $queryInsert = mysqli_query($con, "INSERT INTO meddolic_user_details (name,email_id,phone,password,trnPassword,sponser_id,date_time,countryId,legPosition,placeholderId) VALUES ('$name','$emailId','$phone','$loginPassword','$trnPassword','$sponser_member_id','$d','$countryId','$legPosition','$placeholderMemberId')");
         $used_member_id = $con->insert_id;
         $newMember = base64_encode($used_member_id);
         $newMd = md5($used_member_id);
@@ -107,20 +120,20 @@ if (isset($_POST['submitRegister'])) {
             require_once "PHPMailer/SMTP.php";
             require_once "PHPMailer/Exception.php";
             require_once "PHPMailer/OAuthCredential.php";
-            $user_id = "DX" . rand(11, 99) . rand(1111, 9999);
+            $user_id = "TBX" . rand(11, 99) . rand(1111, 9999);
             $queryExist = mysqli_query($con, "SELECT COUNT(1) FROM meddolic_user_details WHERE user_id='$user_id'");
             $valExist = mysqli_fetch_array($queryExist);
             if ($valExist[0] == 0) {
                 mysqli_query($con, "UPDATE meddolic_user_details SET user_id='$user_id' WHERE member_id='$used_member_id'");
-                $mailSubject = "DYNE X  Account Details";
+                $mailSubject = "Red Pay Education Account Details";
                 $newMsg = '<html>
                             <head>
-                                <title>DYNE X  Account Details</title>
+                                <title>Red Pay Education Account Details</title>
                             </head>
                             <body style="background-color:#ffffff; color:#222222; font-family:Arial, Helvetica, sans-serif; font-size:14px;">
                                 <p>Dear <strong style="color:#4b2996;">' . htmlspecialchars($name) . '</strong>,</p>
                                 <p>
-                                    Thank you for registering your account with <strong>DYNE X </strong>. By completing your registration, you have accepted the terms of the Public Offer Agreement. This electronic agreement carries the same legal validity and obligations as a traditional signed contract.
+                                    Thank you for registering your account with <strong>Red Pay Education</strong>. By completing your registration, you have accepted the terms of the Public Offer Agreement. This electronic agreement carries the same legal validity and obligations as a traditional signed contract.
                                 </p>
                                 <p>
                                     Your account has been successfully created. Please find your access details below:
@@ -138,7 +151,7 @@ if (isset($_POST['submitRegister'])) {
                                 </p>
                                 <br>
                                 <p>Best regards,<br>
-                                <strong>DYNE X  Team</strong></p>
+                                <strong>Red Pay Education Team</strong></p>
                             </body>
                             </html>';
                 $mail = new PHPMailer();
@@ -175,25 +188,40 @@ if (isset($_POST['submitRegister'])) {
 
         // //Child ID Code Starts//
 
-        $queryChild = mysqli_query($con, "SELECT sponser_id,date_time FROM meddolic_user_details WHERE member_id='$used_member_id'");
-        $valChild = mysqli_fetch_array($queryChild);
-        $parent_id = $valChild[0];
-        $date_time = $valChild[1];
-        $level = 1;
-        while ($parent_id) {
-            mysqli_query($con, "INSERT INTO meddolic_user_child_ids(member_id,child_id,level,date_time) VALUES ('$parent_id','$used_member_id','$level','$date_time')");
-            $queryUser = mysqli_query($con, "SELECT sponser_id FROM meddolic_user_details WHERE member_id='$parent_id'");
-            $valUser = mysqli_fetch_array($queryUser);
-            $parent_id = $valUser[0];
-            $level++;
-        }
+        // $queryChild = mysqli_query($con, "SELECT sponser_id,date_time FROM meddolic_user_details WHERE member_id='$used_member_id'");
+        // $valChild = mysqli_fetch_array($queryChild);
+        // $parent_id = $valChild[0];
+        // $date_time = $valChild[1];
+        // $level = 1;
+        // while ($parent_id) {
+        //     mysqli_query($con, "INSERT INTO meddolic_user_child_ids(member_id,child_id,level,date_time) VALUES ('$parent_id','$used_member_id','$level','$date_time')");
+        //     $queryUser = mysqli_query($con, "SELECT sponser_id FROM meddolic_user_details WHERE member_id='$parent_id'");
+        //     $valUser = mysqli_fetch_array($queryUser);
+        //     $parent_id = $valUser[0];
+        //     $level++;
+        // }
         //Child ID Code Ends//
 
         // Set Matrix Tree Code Start
         // matrixTree($con, $used_member_id, $d);
         //Set Matrix Tree Code End
 
-
+        //Child ID Code Starts//
+        $queryChild = mysqli_query($con, "SELECT placeholderId,legPosition,date_time FROM meddolic_user_details WHERE member_id='$used_member_id'");
+        $valChild = mysqli_fetch_array($queryChild);
+        $parent_id = $valChild[0];
+        $leg_position = $valChild[1];
+        $date_time = $valChild[2];
+        $level = 1;
+        while ($parent_id) {
+            mysqli_query($con, "INSERT INTO meddolic_user_child_ids (member_id,child_id,legPosition,level,date_time) VALUES ('$parent_id','$used_member_id','$leg_position','$level','$date_time')");
+            $queryUser = mysqli_query($con, "SELECT placeholderId,legPosition FROM meddolic_user_details WHERE member_id='$parent_id'");
+            $valUser = mysqli_fetch_array($queryUser);
+            $parent_id = $valUser[0];
+            $leg_position = $valUser[1];
+            $level++;
+        }
+        //Child ID Code Ends//
         unset($_SESSION['tokenSet']); ?>
         <script>
             window.top.location.href = "authRegisterSuccess?BorCool=<?= $newMd ?>&glowCoco=<?= $newMember ?>&kriNote=<?= $newSha ?>";

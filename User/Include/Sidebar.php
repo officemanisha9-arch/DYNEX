@@ -58,6 +58,9 @@ if ($valAccess = mysqli_fetch_array($queryAccess)) {
             <div class="dropdown-container">
                 <a href="myReferral">Referral Team</a>
                 <a href="myLevelTeam">Level Team</a>
+                <a href="leftTeam">Left Team</a>
+                <a href="rightTeam">Right Team</a>
+                <a href="treeStructure">Tree Structure</a>
             </div>
         </div>
         <div>
@@ -82,6 +85,7 @@ if ($valAccess = mysqli_fetch_array($queryAccess)) {
                 <a href="roiIncome">Trading Profit Model</a>
                 <a href="directIncome">Direct referral Bonus </a>
                 <a href="levelIncome">Team Income</a>
+                <a href="binaryIncome">Binary Income</a>
                 <a href="rewardIncome">Rank & Leadership Income</a>
             </div>
             <div>

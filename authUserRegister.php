@@ -484,6 +484,45 @@ $_SESSION['tokenSet'] = $newToken; ?>
             </select>
           </div>
         </div>
+        <?php
+        $legPosition = '';
+
+        if (isset($_GET['legPosition'])) {
+          $legPosition = trim($_GET['legPosition']);
+        }
+
+        $isReferral = ($legPosition == '2' || $legPosition == '3');
+        ?>
+
+        <div class="form-group">
+          <label class="form-label">Select Leg *</label>
+
+          <div class="input-wrapper">
+            <i class="fa-solid fa-hand-holding"></i>
+
+            <select class="form-control" name="legPosition" id="legPosition" <?= $isReferral ? 'disabled' : '' ?>
+              required>
+
+              <option value="" disabled <?= !$isReferral ? 'selected' : '' ?>>
+                - Select Side -
+              </option>
+
+              <option value="2" <?= ($legPosition == '2') ? 'selected' : '' ?>>
+                Left Leg
+              </option>
+
+              <option value="3" <?= ($legPosition == '3') ? 'selected' : '' ?>>
+                Right Leg
+              </option>
+
+            </select>
+
+            <?php if ($isReferral): ?>
+              <input type="hidden" name="legPosition" value="<?= htmlspecialchars($legPosition) ?>">
+            <?php endif; ?>
+
+          </div>
+        </div>
 
         <div class="form-group">
           <label>Password *</label>

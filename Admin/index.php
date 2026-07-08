@@ -45,7 +45,7 @@
                                     <input type="password" class="form-control mb-0" name="password" id="pass"
                                         placeholder="Password" required>
                                 </div>
-                                <div class="row">
+                                <!-- <div class="row">
                                     <div class="col-sm-7">
                                         <div class="form-group">
                                             <label for="bankname">Email Verification OTP *</label>
@@ -64,7 +64,7 @@
                                             </button>
                                         </div>
                                     </div>
-                                </div>
+                                </div> -->
                                 <button type="submit" class="btn btn-primary btn-lg btn-block">LOGIN</button>
                                 <div class="bottom">
                                     <span class="helper-text m-b-10"><i class="fa fa-long-arrow-left"></i> <a

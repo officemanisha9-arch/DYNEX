@@ -30,6 +30,14 @@ $totalTeam = $valTeam['totalTeam'];
 $activeTeam = $valTeam['activeTeam'];
 $inActiveTeam = $valTeam['inActiveTeam'];
 
+$queryLeftTeam = mysqli_query($con, "SELECT COUNT(1) FROM meddolic_user_child_ids WHERE member_id='$memberId' AND legPosition=2 ");
+$valLeftTeam = mysqli_fetch_array($queryLeftTeam);
+$leftTeam = $valLeftTeam[0];
+
+$queryRightTeam = mysqli_query($con, "SELECT COUNT(1) FROM meddolic_user_child_ids WHERE member_id='$memberId' AND legPosition=3 ");
+$valRightTeam = mysqli_fetch_array($queryRightTeam);
+$rightTeam = $valRightTeam[0];
+
 $queryAll = mysqli_query($con, "SELECT
     (SELECT SUM(levelIncome) FROM meddolic_user_level_income WHERE memberId='$memberId' AND releaseStatus=1 ) AS levelIncome,
     (SELECT SUM(incomeAmount) FROM meddolic_user_cashback_income_details WHERE member_id='$memberId' AND status=1 ) AS roiIncome,
@@ -48,10 +56,17 @@ $queryTeam = mysqli_query($con, "SELECT SUM(investPrice) FROM meddolic_user_acti
 $valTeam = mysqli_fetch_array($queryTeam);
 $teamBusiness = $valTeam[0];
 
-
 $queryInvest = mysqli_query($con, "SELECT SUM(investPrice) FROM meddolic_user_activation_details WHERE member_id='$memberId'");
 $valInvest = mysqli_fetch_array($queryInvest);
 $totalInvest = $valInvest[0];
+
+$queryLeftBusi = mysqli_query($con, "SELECT SUM(investPrice) FROM meddolic_user_activation_details WHERE member_id IN (SELECT child_id FROM meddolic_user_child_ids WHERE member_id='$memberId'AND legPosition=2 AND topup_status=1)");
+$valLeftBusi = mysqli_fetch_array($queryLeftBusi);
+$leftBusi = $valLeftBusi[0];
+
+$queryRightBusi = mysqli_query($con, "SELECT SUM(investPrice) FROM meddolic_user_activation_details WHERE member_id IN (SELECT child_id FROM meddolic_user_child_ids WHERE member_id='$memberId'AND legPosition=3 AND topup_status=1)");
+$valRightBusi = mysqli_fetch_array($queryRightBusi);
+$rightBusi = $valRightBusi[0];
 
 
 $cappingLimit = $totalInvest * 3;
@@ -147,7 +162,6 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
             </div>
         </div>
     </div>
-
     <div class="top-row">
         <div class="gradient-border trade-box">
             <div class="inner-content split-box">
@@ -155,7 +169,7 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
                 <!-- LEFT CONTENT -->
                 <div class="content-side">
                     <h3>Start Trading</h3>
-                    <p>Begin your crypto trading journey with our trusted partner exchange.</p>
+                    <p>Begin your Forex trading journey with our trusted partner exchange.</p>
                     <a target="" href="authActiveUser" class="btn-blue">Invest Now</a>
                 </div>
                 <!-- RIGHT IMAGE -->
@@ -164,10 +178,10 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
                 </div>
             </div>
         </div>
-        <div class="gradient-border referral-box">
+
+        <div class="gradient-border referral-box" style="margin-top: 10px;">
             <div class="inner-content referral-split">
 
-                <!-- LEFT CONTENT -->
                 <div class="ref-content">
                     <h3>Referral Links</h3>
                     <p>Invite friends and earn rewards instantly 🚀</p>
@@ -175,9 +189,19 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
                     <p>Left Referral</p>
                     <div class="copy-group">
                         <input type="text" id="referralLink"
-                            value="http://dynex.world/authUserRegister?affiliateCode=<?= $userId ?>" readonly>
+                            value="http://dynex.world/authUserRegister?affiliateCode=<?= $userId ?>&legPosition=2"
+                            readonly>
 
                         <button class="btn-blue" onclick="copyReferral()">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <p>Right Referral</p>
+                    <div class="copy-group">
+                        <input type="text" id="referralLink1"
+                            value="http://dynex.world/authUserRegister?affiliateCode=<?= $userId ?>&legPosition=3"
+                            readonly>
+                        <button class="btn-blue" onclick="copyReferral1()">
                             <i class="fa-regular fa-copy"></i> Copy
                         </button>
                     </div>
@@ -194,7 +218,9 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
         <!-- Toast -->
         <div id="toast">Referral Link Copied ✔</div>
 
+
     </div>
+
 
     <div class="main-grid">
         <div class="gradient-border stat-card">
@@ -277,6 +303,28 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
                 </div>
             </div>
 
+            <div class="gradient-border stat-card">
+                <div class="inner-content">
+                    <div class="ph-icon"><i class="fa-solid fa-briefcase"></i></div>
+                    <div class="stat-info">
+                        <span>LEFT BUSINESS</span>
+                        <b>$<?= htmlspecialchars(number_format((float) $leftBusi, 2), ENT_QUOTES, 'UTF-8') ?></b>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gradient-border stat-card">
+                <div class="inner-content">
+                    <div class="ph-icon"><i class="fa-solid fa-briefcase"></i></div>
+                    <div class="stat-info">
+                        <span>RIGHT BUSINESS</span>
+                        <b>$
+                            <?= htmlspecialchars(number_format((float) $rightBusi, 2), ENT_QUOTES, 'UTF-8') ?>
+                        </b>
+                    </div>
+                </div>
+            </div>
+
             <!-- <div class="gradient-border stat-card">
                 <div class="inner-content">
                     <div class="ph-icon"><i class="fa-solid fa-briefcase"></i></div>
@@ -344,6 +392,7 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
             </div>
 
         </div>
+
         <div class="gradient-border chart-area">
             <div class="inner-content">
                 <div id="chart_container">
@@ -352,7 +401,7 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
                     <div class="tradingview-widget-container" style="height:100%;width:100%">
                         <div class="tradingview-widget-container__widget" style="height:calc(100% - 32px);width:100%">
                         </div>
-                        
+
                         <script type="text/javascript"
                             src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
                                 {
@@ -386,26 +435,7 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
             </div>
         </div>
     </div>
-    <?php if ($showPopupOnce): ?>
-        <div id="cappingPopup" class="popup-modal">
-            <div class="popup-box">
 
-                <span class="close-btn" onclick="closeCappingPopup()">&times;</span>
-
-                <h2>⚠️ Capping Limit Reached</h2>
-
-                <p>
-                    Your earning capping limit has been completed.
-                    Please re-topup to continue earning.
-                </p>
-
-                <a href="fundRequest" class="retopup-btn">
-                    Re-Topup Now
-                </a>
-
-            </div>
-        </div>
-    <?php endif; ?>
 
     <?php if ($imageStatus == 1 && !empty($popupImage)): ?>
         <div id="popupModal">
@@ -428,6 +458,20 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
         function copyReferral() {
 
             var copyText = document.getElementById("referralLink");
+
+            navigator.clipboard.writeText(copyText.value);
+
+            var toast = document.getElementById("toast");
+
+            toast.classList.add("show");
+
+            setTimeout(function () {
+                toast.classList.remove("show");
+            }, 2000);
+        }
+        function copyReferral1() {
+
+            var copyText = document.getElementById("referralLink1");
 
             navigator.clipboard.writeText(copyText.value);
 
