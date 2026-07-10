@@ -6,13 +6,14 @@ require_once('Include/Sidebar.php');
 session_start();
 
 $todayDate = date('Y-m-d');
-$queryGe = mysqli_query($con, "SELECT member_id,wallet,topupFlag,activationDate,fundWallet,date_time FROM meddolic_user_details WHERE user_id='$userId'");
+$queryGe = mysqli_query($con, "SELECT member_id,wallet,topupFlag,activationDate,fundWallet,date_time,rewardRank FROM meddolic_user_details WHERE user_id='$userId'");
 $valGe = mysqli_fetch_assoc($queryGe);
 $memberId = $valGe['member_id'];
 $incomeWallet = $valGe['wallet'];
 $topupFlag = $valGe['topupFlag'];
 $fundWallet = $valGe['fundWallet'];
 $activationDate = $valGe['activationDate'];
+$rewardRank = $valGe['rewardRank'];
 
 
 $queryTeam = mysqli_query($con, "SELECT
@@ -39,10 +40,11 @@ $valRightTeam = mysqli_fetch_array($queryRightTeam);
 $rightTeam = $valRightTeam[0];
 
 $queryAll = mysqli_query($con, "SELECT
-    (SELECT SUM(levelIncome) FROM meddolic_user_level_income WHERE memberId='$memberId' AND releaseStatus=1 ) AS levelIncome,
+    (SELECT SUM(levelIncome) FROM meddolic_user_level_income WHERE memberId='$memberId') AS levelIncome,
     (SELECT SUM(incomeAmount) FROM meddolic_user_cashback_income_details WHERE member_id='$memberId' AND status=1 ) AS roiIncome,
-    (SELECT SUM(rewardIncome) FROM meddolic_user_reward_details WHERE memberId='$memberId') AS rewardIncome,
-    (SELECT SUM(directIncome) FROM meddolic_user_sponsor_income WHERE memberId='$memberId' AND releaseStatus=1) AS directIncome
+    (SELECT SUM(rewardIncome) FROM meddolic_user_rank_income WHERE memberId='$memberId' AND rewardStatus=1) AS rewardIncome,
+    (SELECT SUM(matchingIncome) FROM meddolic_user_matching_income WHERE memberId='$memberId' AND status=3) AS matchingIncome,
+    (SELECT SUM(referralIncome) FROM meddolic_user_sponsor_income WHERE memberId='$memberId' AND releaseStatus=1) AS directIncome
        
            ");
 $valAll = mysqli_fetch_assoc($queryAll);
@@ -50,7 +52,8 @@ $levelIncome = $valAll['levelIncome'];
 $roiIncome = $valAll['roiIncome'];
 $directIncome = $valAll['directIncome'];
 $rewardIncome = $valAll['rewardIncome'];
-$totalIncome = $roiIncome + $levelIncome + $rewardIncome + $directIncome;
+$matchingIncome = $valAll['matchingIncome'];
+$totalIncome = $roiIncome + $levelIncome + $rewardIncome + $directIncome + $matchingIncome;
 
 $queryTeam = mysqli_query($con, "SELECT SUM(investPrice) FROM meddolic_user_activation_details WHERE member_id IN ( SELECT child_id FROM meddolic_user_child_ids WHERE member_id='$memberId' AND topup_status=1)");
 $valTeam = mysqli_fetch_array($queryTeam);
@@ -121,6 +124,11 @@ $newsList = [];
 while ($row = mysqli_fetch_assoc($queryNews)) {
     $newsList[] = $row['news'];
 }
+
+$queryreward = mysqli_query($con, "SELECT rank FROM meddolic_config_rank_income WHERE rewardId='$rewardRank'");
+$valreward = mysqli_fetch_array($queryreward);
+$rewardName = $valreward[0];
+
 ?>
 <div class="dashboard">
     <?php if (!empty($newsList)): ?>
@@ -137,9 +145,56 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
     <div id="toast">Referral Link Copied!</div>
     <div class="gradient-border header-card">
         <div class="inner-content">
-            <div class="avatar-box">
-                <img src="assets/img/user.png" alt="Profile">
-                <div class="status-dot"></div>
+            <div class="avatar-box"
+                style="display:flex;flex-direction:row;align-items:center;justify-content:space-between; gap:20px;position:relative;padding:15px;">
+
+                <?php
+                if ($rewardRank >= 1 && $rewardRank <= 10) {
+                    $rankImage = "assets/img/Rank/" . $rewardRank . ".png";
+                } else {
+                    $rankImage = "assets/img/user.png";
+                }
+                ?>
+
+                <div style="
+        width:90px;
+        height:90px;
+        border-radius:50%;
+        background:linear-gradient(135deg,#FFD700,#FFB300);
+        padding:1px;
+        box-shadow:0 8px 20px rgba(255, 193, 7, 0.1);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+    ">
+                    <img src="<?= $rankImage; ?>" alt="Profile" style="
+                width:100%;
+                height:100%;
+                object-fit:cover;
+                border-radius:50%;
+                background:#000;
+            ">
+                </div>
+                <div>
+                    <div class="btn-blue" style="cursor:default; text-align: center;">
+                        <?= htmlspecialchars($rewardName ?? 'N/A') ?>
+                    </div>
+
+                    <?php if ($rewardRank >= 1 && $rewardRank <= 10) { ?>
+                        <div style="
+            margin-top:10px;
+            background:#FFD700;
+            color:#000;
+            font-weight:700;
+            padding:5px 15px;
+            border-radius:20px;
+            font-size:14px;
+            box-shadow:0 4px 10px rgba(255,193,7,.35);
+        ">
+                            🏆 Rank <?= $rewardRank; ?>
+                        </div>
+                    <?php } ?>
+                </div>
             </div>
             <div class="user-title">
                 <h1>
@@ -259,6 +314,17 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
                 <div class="inner-content">
                     <div class="ph-icon"><i class="fa-solid fa-dollar-sign"></i></div>
                     <div class="stat-info">
+                        <span>ROI WALLET</span>
+                        <b>$
+                            <?= htmlspecialchars(number_format((float) $roiWallet, 2), ENT_QUOTES, 'UTF-8') ?>
+                        </b>
+                    </div>
+                </div>
+            </div>
+            <div class="gradient-border stat-card">
+                <div class="inner-content">
+                    <div class="ph-icon"><i class="fa-solid fa-dollar-sign"></i></div>
+                    <div class="stat-info">
                         <span>TOTAL EARNING</span>
                         <b>$
                             <?= htmlspecialchars(number_format((float) $totalIncome, 2), ENT_QUOTES, 'UTF-8') ?>
@@ -351,6 +417,17 @@ while ($row = mysqli_fetch_assoc($queryNews)) {
                         <span>TRADING PROFIT MODEL</span>
                         <b>$
                             <?= htmlspecialchars(number_format((float) $roiIncome, 2), ENT_QUOTES, 'UTF-8') ?>
+                        </b>
+                    </div>
+                </div>
+            </div>
+            <div class="gradient-border stat-card">
+                <div class="inner-content">
+                    <div class="ph-icon"><i class="fa-solid fa-coins"></i></div>
+                    <div class="stat-info">
+                        <span>MATCHING INCOME</span>
+                        <b>$
+                            <?= htmlspecialchars(number_format((float) $matchingIncome, 2), ENT_QUOTES, 'UTF-8') ?>
                         </b>
                     </div>
                 </div>

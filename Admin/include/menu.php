@@ -52,13 +52,13 @@ if ($valAccess = mysqli_fetch_array($queryAccess)) {
                                 <li id="fundTransfer"><a href="fundTransfer"><span>Fund Transfer</span></a></li> -->
                             </ul>
                         </li>
-                        <li id="income">
+                        <!-- <li id="income">
                             <a href="#income" class="has-arrow"><i class="icon-users"></i> <span>Income Report
                                 </span></a>
                             <ul>
                                 <li id="incomeReport"><a href="incomeReport">Income Report</a></li>
                             </ul>
-                        </li>
+                        </li> -->
 
                         <li id="Withdraw">
                             <a href="#Withdraw" class="has-arrow"><i class="icon-folder"></i> <span>Withdraw</span></a>
@@ -95,7 +95,7 @@ if ($valAccess = mysqli_fetch_array($queryAccess)) {
                             <ul>
                                 <li id="noticeSetting"><a href="noticeSetting">Notice Setting</a></li>
                                 <li id="popUpSetting"><a href="popUpSetting">Pop-Up Setting</a></li>
-                                <li id="roiSetting"><a href="roiSetting">Coin Rate</a></li>
+                                <!-- <li id="roiSetting"><a href="roiSetting">Coin Rate</a></li> -->
                             </ul>
                         </li>
                         <li>

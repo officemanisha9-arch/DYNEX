@@ -28,7 +28,7 @@ require_once('Include/Sidebar.php');
                     <tbody>
                         <?php
                         $count = 0;
-                        $queryLevel = mysqli_query($con, "SELECT a.dateTime,a.directIncome,a.packagePrice,b.name,b.user_id,c.user_id AS childID,c.name AS childName FROM meddolic_user_sponsor_income a, meddolic_user_details b, meddolic_user_details c WHERE a.memberId=b.member_id AND a.childId=c.member_id AND a.memberId='$memberId'  ORDER BY a.dateTime DESC");
+                        $queryLevel = mysqli_query($con, "SELECT a.dateTime,a.referralIncome,a.packagePrice,b.name,b.user_id,c.user_id AS childID,c.name AS childName FROM meddolic_user_sponsor_income a, meddolic_user_details b, meddolic_user_details c WHERE a.memberId=b.member_id AND a.childId=c.member_id AND a.memberId='$memberId'  ORDER BY a.dateTime DESC");
                         while ($valLevel = mysqli_fetch_assoc($queryLevel)) {
                             $count++; ?>
                             <tr>
@@ -36,7 +36,7 @@ require_once('Include/Sidebar.php');
                                 <td><?= $valLevel['user_id'] ?></td>
                                 <td><?= $valLevel['name'] ?></td>
                                 <td><span class="badge badge-success">
-                                        $ <?= $valLevel['directIncome'] ?></span>
+                                        $ <?= $valLevel['referralIncome'] ?></span>
                                 </td>
                                 <td><span class="badge badge-success">
                                         $ <?= $valLevel['packagePrice'] ?></span></td>

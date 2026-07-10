@@ -3,10 +3,9 @@ require_once("loginCheck.php");
 require_once('Include/Head.php');
 require_once('Include/Sidebar.php');
 
-$queryConfig = mysqli_query($con, "SELECT minWithdraw,coinrate FROM meddolic_config_misc_setting");
+$queryConfig = mysqli_query($con, "SELECT minWithdraw FROM meddolic_config_misc_setting");
 $valConfig = mysqli_fetch_assoc($queryConfig);
 $minimumPayout = $valConfig['minWithdraw'];
-$coinrate = $valConfig['coinrate'];
 
 unset($_SESSION['withdrawTokenSet']);
 $randToken = rand(1111, 9999) . time() . date('s');
@@ -33,7 +32,7 @@ while ($w = mysqli_fetch_assoc($qWallet))
 
 <style>
     .row {
-        /* display: flex; */
+        display: flex;
         justify-content: space-between;
         width: 100%;
         gap: 10px;
@@ -70,12 +69,9 @@ while ($w = mysqli_fetch_assoc($qWallet))
                         <div class="bal-top">
                             <div>
                                 <div class="bal-label">Income Wallet Balance</div>
-                                <div class="bal-value">$ <?= number_format($incomeWallet, 2) ?></div>
+                                <div class="bal-value">$<?= number_format($incomeWallet, 2) ?></div>
                                 <div class="bal-min">Min. withdrawal:
                                     <span>$<?= number_format($minimumPayout, 2) ?></span>
-                                </div>
-                                <div class="bal-min">1 USD:
-                                    <span><?= $coinrate ?> Coins</span>
                                 </div>
                             </div>
                             <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
@@ -90,12 +86,12 @@ while ($w = mysqli_fetch_assoc($qWallet))
                             </div>
                         </div>
                     </div>
-                    <!-- <div class="bal-card">
+                    <div class="bal-card">
                         <div class="bal-top">
                             <div>
                                 <div class="bal-label">Roi Wallet Balance</div>
                                 <div class="bal-value">$
-                                    <?= number_format($incomeWallet, 2) ?>
+                                    <?= number_format($roiWallet, 2) ?>
                                 </div>
                                 <div class="bal-min">Min. withdrawal: <span>$
                                         <?= number_format($minimumPayout, 2) ?>
@@ -113,7 +109,7 @@ while ($w = mysqli_fetch_assoc($qWallet))
 
                             </div>
                         </div>
-                    </div> -->
+                    </div>
                 </div>
 
                 <!-- FORM CARD -->
@@ -156,14 +152,14 @@ while ($w = mysqli_fetch_assoc($qWallet))
                             </select>
                         </div>
 
-                        <!-- <div class="fg" style="margin-bottom:14px;">
+                        <div class="fg" style="margin-bottom:14px;">
                             <label>Select Wallet <em>*</em></label>
-                            <select class="au-select" name="paymentId" id="paymentId" required>
+                            <select class="au-select" name="walletType" id="walletType" required>
                                 <option value="">— Select wallet —</option>
                                 <option value="1">Roi Wallet</option>
                                 <option value="2">Income Wallet</option>
                             </select>
-                        </div> -->
+                        </div>
 
                         <!-- Password -->
                         <div class="fg" style="margin-bottom:18px;">

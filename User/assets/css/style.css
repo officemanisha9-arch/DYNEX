@@ -2803,6 +2803,7 @@ a {
   position: relative;
   overflow: hidden;
   animation: slideup 0.5s ease both;
+  width: 100%;
 }
 
 .bal-card::before {

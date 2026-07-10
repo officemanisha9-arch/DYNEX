@@ -25,6 +25,7 @@ require_once('Include/Sidebar.php');
                             <th>OrderId</th>
                             <th>Wallet Address</th>
                             <th>Date</th>
+                            <th>Wallet Type</th>
                             <th>Withdraw Status</th>
                         </tr>
                     </thead>
@@ -87,6 +88,14 @@ require_once('Include/Sidebar.php');
                                 <td>
                                     <i class="fa fa-clock-o"></i>
                                     <?= htmlspecialchars(date("d-m-Y H:i:s", strtotime($valWithdraw['date_time'])), ENT_QUOTES, 'UTF-8'); ?>
+                                </td>
+                                <td>
+                                    <?php
+                                    if ($valWithdraw['walletType'] == 1)
+                                        echo "<span class='badge badge-info'>Roi Wallet</span>";
+                                    else if ($valWithdraw['walletType'] == 2)
+                                        echo "<span class='badge badge-success'>Income Wallet</span>";
+                                    ?>
                                 </td>
 
                                 <td>

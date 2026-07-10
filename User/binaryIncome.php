@@ -7,7 +7,7 @@ require_once('Include/Sidebar.php');
 <div class="dashboard">
   <div class="income-report-container">
     <div class="page-breadcrumb">
-      <p>Financial Report / <span>Binary Income</span></p>
+      <p>Financial Report / <span>Matching Income</span></p>
     </div>
 
     <div class="report-card">

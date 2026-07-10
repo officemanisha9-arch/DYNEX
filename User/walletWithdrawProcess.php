@@ -1,7 +1,6 @@
 <?php
 include("loginCheck.php");
 // require('../PHPMailer/EncrptyModel.php');
-require_once("authIncomeFunction.php");
 if (isset($_POST['walletWithdraw'])) {
 	$newToken = $_SESSION['withdrawTokenSet'];
 	$goodFile = mysqli_real_escape_string($con, $_POST['goodFile']);
@@ -15,12 +14,11 @@ if (isset($_POST['walletWithdraw'])) {
 		}
 		$memberId = $valAccess['member_id'];
 		$topupFlag = $valAccess['topupFlag'];
-		$coin_amount = $_POST['withdrawAmount'];
-		$withdrwalIn = $_POST['withdrwalIn'];
+		$withdraw_amount = $_POST['withdrawAmount'];
 		$minimumPayout = $_POST['minimumWithdraw'];
 		$paymentId = $_POST['paymentId'];
+		$walletType = $_POST['walletType']; // 1 = Roi Wallet, 2 = Income Wallet
 		$trnPassword = $_POST['trnPassword'];
-		$walletAddress = $_POST['walletAddress'];
 		$d = date("Y-m-d H:i:s");
 		$todayDate = date('Y-m-d');
 		$todayDay = date('l'); // Get current day name
@@ -28,6 +26,7 @@ if (isset($_POST['walletWithdraw'])) {
 		// $otp = md5($_POST['WidralOtp']);
 		// $sessionOtp = $_SESSION['walletWidOtp'];
 		// // Remove it from session
+
 
 		// if ($otp != $sessionOtp) {
 		// 	 ?>
@@ -40,40 +39,6 @@ if (isset($_POST['walletWithdraw'])) {
 		// 	unset($_SESSION['walletWidOtp']);
 		// 	exit;
 		// }
-		// if ($topupFlag == 0) { ?>
-		//
-		<script>
-			// 		alert("Your ID is inactive. Withdrawal is not allowed!");
-			// 		window.top.location.href = 'walletWithdraw';
-			// 	</script>
-		// <?php
-		// 	exit;
-		// }
-
-		//check capping compleate
-		$userIncomeGet = userAllIncomeGet($con, $memberId);
-		$totalGet = $userIncomeGet->totalGet;
-		$cappingLimit = $userIncomeGet->cappingLimit;
-		$remainingLimit = $cappingLimit - $totalGet;
-
-		//check capping compleate
-
-		if ($remainingLimit == 0) { ?>
-			<script>
-				alert("Your capping limit has been reached. Please re-top up to continue withdrawing.");
-				window.top.location.href = 'walletWithdraw';
-			</script>
-			<?php
-			exit;
-		}
-
-
-		$queryWithdraw = mysqli_query($con, "SELECT minWithdraw,coinrate FROM meddolic_config_misc_setting");
-		$valWithdraw = mysqli_fetch_assoc($queryWithdraw);
-		$minimumWithdraw = $valWithdraw['minWithdraw'];
-		$coinrate = $valWithdraw['coinrate'];
-
-		$withdraw_amount = $coin_amount / $coinrate;
 
 		if ($withdraw_amount == 0 || $withdraw_amount < 0) { ?>
 			<script>
@@ -84,31 +49,22 @@ if (isset($_POST['walletWithdraw'])) {
 			exit;
 		}
 
-
-
-		if ($withdraw_amount < $minimumWithdraw) { ?>
+		// Validate walletType is one of the allowed values
+		if ($walletType != 1 && $walletType != 2) { ?>
 			<script>
-				alert("The Minimum withdraw amount is $ <?= $minimumWithdraw; ?>");
-				history.go(-1);
-			</script>
-			<?php
-			exit;
-		}
-		if ($withdraw_amount % 10 != 0) { ?>
-			<script>
-				alert("Invalid withdrawal amount! Please enter an amount that is a multiple of 10.");
+				alert("Please Select a Valid Wallet!!!");
 				window.top.location.href = 'walletWithdraw';
 			</script>
 			<?php
 			exit;
 		}
 
-
-		$queryOld = mysqli_query($con, "SELECT COUNT(1) FROM meddolic_user_wallet_withdrawal WHERE member_id='$memberId' AND (released=4 OR released=0)");
-		$valOld = mysqli_fetch_array($queryOld);
-		if ($valOld[0] >= 1) { ?>
+		$queryWithdraw = mysqli_query($con, "SELECT minWithdraw FROM meddolic_config_misc_setting");
+		$valWithdraw = mysqli_fetch_assoc($queryWithdraw);
+		$minimumWithdraw = $valWithdraw['minWithdraw'];
+		if ($withdraw_amount < $minimumWithdraw) { ?>
 			<script>
-				alert("Your Previous Withdraw is in Process!!!");
+				alert("The Minimum withdraw amount is $ <?= $minimumWithdraw; ?>");
 				history.go(-1);
 			</script>
 			<?php
@@ -139,48 +95,35 @@ if (isset($_POST['walletWithdraw'])) {
 		// <?php
 		// 	exit;
 		// }
-		$queryWallet = mysqli_query($con, "SELECT wallet FROM meddolic_user_details WHERE member_id='$memberId'");
+
+		// ── Pick the correct wallet column based on walletType ──
+		// 1 = Roi Wallet, 2 = Income Wallet
+		$walletColumn = ($walletType == 1) ? 'roiWallet' : 'wallet';
+
+		$queryWallet = mysqli_query($con, "SELECT `$walletColumn` FROM meddolic_user_details WHERE member_id='$memberId'");
 		$valWallet = mysqli_fetch_array($queryWallet);
 		$current_wallet = $valWallet[0];
-		if ($current_wallet < $withdraw_amount) { ?>
+
+		if ($current_wallet < $withdraw_amount) {
+			$walletLabel = ($walletType == 1) ? 'Roi Wallet' : 'Income Wallet'; ?>
 			<script>
-				alert("Insufficient Balance in Your Wallet To Withdraw");
+				alert("Insufficient Balance in Your <?= $walletLabel; ?> To Withdraw");
 				window.top.location.href = 'walletWithdraw';
 			</script>
 			<?php
 			exit;
 		}
 
-
-		if ($withdrwalIn == 2) {
-
-			$queryWallet = mysqli_query($con, "SELECT ifsc,account_no,bankName,branchName FROM meddolic_user_details WHERE member_id='$memberId'");
-			$valWallet = mysqli_fetch_array($queryWallet);
-			$ifsc = $valWallet['ifsc'];
-			$account_number = $valWallet['account_no'];
-			$bank = $valWallet['bankName'];
-			$account_name = $valWallet['branchName'];
-			if (empty($ifsc) || empty($account_number) || empty($bank) || empty($account_name)) { ?>
-				<script>
-					alert("Please fill in your bank details!");
-					window.top.location.href = 'walletWithdraw';
-				</script>
-				<?php
-				exit;
-			}
-		} else {
-
-			$queryWallet = mysqli_query($con, "SELECT walletAddress FROM meddolic_user_wallet_address_details WHERE payment_id='$paymentId' AND member_id='$memberId'");
-			$valWallet = mysqli_fetch_array($queryWallet);
-			$walletAddress = $valWallet['walletAddress'];
-			if ($walletAddress == '') { ?>
-				<script>
-					alert("Please Fill Wallet Address!!!");
-					window.top.location.href = 'walletWithdraw';
-				</script>
-				<?php
-				exit;
-			}
+		$queryWalletAddr = mysqli_query($con, "SELECT walletAddress FROM meddolic_user_wallet_address_details WHERE payment_id='$paymentId' AND member_id='$memberId'");
+		$valWalletAddr = mysqli_fetch_array($queryWalletAddr);
+		$walletAddress = $valWalletAddr['walletAddress'];
+		if ($walletAddress == '') { ?>
+			<script>
+				alert("Please Fill Wallet Address!!!");
+				window.top.location.href = 'walletWithdraw';
+			</script>
+			<?php
+			exit;
 		}
 
 		$orderId = rand(11101, 99999) . $memberId . date('s') . date('h');
@@ -193,11 +136,11 @@ if (isset($_POST['walletWithdraw'])) {
 
 		$netAmount = $withdraw_amount - $Charge;
 
-
-		$queryIn = mysqli_query($con, "INSERT INTO meddolic_user_wallet_withdrawal (`member_id`,`withdrawal_date`,`date_time`,`amount`,`withdrawCharge`,`netAmount`, `walletAddress`,`orderid`,`paymentId`,`withdrwalIn`) VALUES ('$memberId','$todayDate','$d','$withdraw_amount','$Charge','$netAmount', '$walletAddress','$orderId','$paymentId','$withdrwalIn')");
+		$queryIn = mysqli_query($con, "INSERT INTO meddolic_user_wallet_withdrawal (`member_id`,`withdrawal_date`,`date_time`,`amount`,`withdrawCharge`,`netAmount`, `walletAddress`,`orderid`,`paymentId`,`walletType`) VALUES ('$memberId','$todayDate','$d','$withdraw_amount','$Charge','$netAmount', '$walletAddress','$orderId','$paymentId','$walletType')");
 		$lastWithdraw = $con->insert_id;
 
-		mysqli_query($con, "UPDATE meddolic_user_details SET wallet=wallet-'$withdraw_amount' WHERE member_id='$memberId'");
+		// Deduct from the correct wallet column only
+		mysqli_query($con, "UPDATE meddolic_user_details SET `$walletColumn`=`$walletColumn`-'$withdraw_amount' WHERE member_id='$memberId'");
 
 		mysqli_query($con, "INSERT INTO meddolic_user_wallet_statement (`member_id`,`wallet_statement_id`,`deb_cr`,`amount`,`date_time`,`trn_id`) VALUES ('$memberId',10,1,'$withdraw_amount','$d','$lastWithdraw')"); ?>
 		<script>

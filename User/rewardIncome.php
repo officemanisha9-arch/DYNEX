@@ -7,7 +7,7 @@ require_once('Include/Sidebar.php');
 <div class="dashboard">
     <div class="income-report-container">
         <div class="page-breadcrumb">
-            <p>Financial Report / <span>Reward Income</span></p>
+            <p>Financial Report / <span>Rank & Leadership Income</span></p>
         </div>
 
         <div class="report-card">
@@ -19,55 +19,55 @@ require_once('Include/Sidebar.php');
                             <th>#</th>
                             <th>UserId</th>
                             <th>Name</th>
-                            <th>Reward Amount</th>
-                            <th>Reward Received</th>
-                            <th>Achive Date</th>
+                            <th>Rank</th>
+                            <th>Reward Income</th>
+                            <th>Date</th>
                             <th>Status</th>
-                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php
-                        function salaryReceived($con, $memberId, $summaryId)
-                        {
-                            $query = mysqli_query($con, "SELECT sum(rewardIncome) from meddolic_user_reward_details WHERE summaryId='$summaryId' AND memberId='$memberId'");
-                            $val1 = mysqli_fetch_array($query);
-                            $total = $val1[0];
-                            if ($total != "") {
-                                echo "<span class='badge badge-success'>$ " . $total . "</span>";
-                            } else {
-                                echo "<span class='badge badge-danger'>$ 0.00</span>";
-                            }
-                        }
+
                         $count = 0;
-                        $queryInvest = mysqli_query($con, "SELECT a.summaryId,a.memberId,a.rewardIncome,a.dateTime,a.rewardStatus,b.user_id,b.name FROM meddolic_user_reward_summary a, meddolic_user_details b WHERE a.memberId='$memberId' AND a.memberId=b.member_id ORDER BY a.dateTime DESC");
+                        $queryInvest = mysqli_query($con, "SELECT a.memberId, a.rewardId, a.rewardIncome, a.dateTime, a.rewardStatus, b.user_id, b.name, c.rank AS rankName FROM meddolic_user_rank_income a, meddolic_user_details b, meddolic_config_rank_income c WHERE a.memberId='$memberId' AND a.memberId=b.member_id AND a.rewardId=c.rewardId ORDER BY a.dateTime DESC");
                         while ($valInvest = mysqli_fetch_assoc($queryInvest)) {
-                            $count++; ?>
+                            $count++;
+
+                            $rewardRank = (int) $valInvest['rewardId'];
+                            if ($rewardRank >= 1 && $rewardRank <= 10) {
+                                $rankImage = "assets/img/Rank/" . $rewardRank . ".png";
+                            } else {
+                                $rankImage = "assets/img/user.png";
+                            }
+                            ?>
                             <tr>
                                 <td><?= htmlspecialchars($count, ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($valInvest['user_id'], ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars($valInvest['name'], ENT_QUOTES, 'UTF-8') ?></td>
+                                <td>
+                                    <div class="rank-cell">
+                                        <img src="<?= htmlspecialchars($rankImage, ENT_QUOTES, 'UTF-8') ?>"
+                                            alt="<?= htmlspecialchars($valInvest['rankName'], ENT_QUOTES, 'UTF-8') ?>"
+                                            class="rank-img">
+                                        <span
+                                            class="rank-name"><?= htmlspecialchars($valInvest['rankName'], ENT_QUOTES, 'UTF-8') ?></span>
+                                    </div>
+                                </td>
                                 <td><span class="badge badge-success">$
                                         <?= htmlspecialchars($valInvest['rewardIncome'], ENT_QUOTES, 'UTF-8') ?></span></td>
-                                <td>
-                                    <?= htmlspecialchars(salaryReceived($con, $memberId, $valInvest['summaryId']), ENT_QUOTES, 'UTF-8') ?>
-                                </td>
                                 <td><i class="fa fa-clock-o"></i>
                                     <?= htmlspecialchars(date("d-m-Y H:i:s", strtotime($valInvest['dateTime'])), ENT_QUOTES, 'UTF-8') ?>
                                 </td>
+
                                 <td>
                                     <?php
-                                    if ($valInvest['rewardStatus'] == 1)
+                                    if ($valInvest['rewardStatus'] == 3)
                                         echo "<span class='badge badge-warning'>ACHIEVED</span>";
                                     else if ($valInvest['rewardStatus'] == 2)
                                         echo "<span class='badge badge-danger'>STOP</span>";
-                                    else if ($valInvest['rewardStatus'] == 3)
-                                        echo "<span class='badge badge-success'>COMPLETED</span>";
+                                    else if ($valInvest['rewardStatus'] == 1)
+                                        echo "<span class='badge badge-success'>RELEASED</span>";
                                     ?>
-                                </td>
-                                <td>
-                                    <a href="rewardIncomeDetails?summary_id=<?= urlencode($valInvest['summaryId']) ?>"
-                                        class="btn submit-purple-btn btn-sm"><i class="fa fa-eye"></i> More </a>
                                 </td>
                             </tr>
 
@@ -81,6 +81,22 @@ require_once('Include/Sidebar.php');
     </div>
 </div>
 
+<style>
+    .rank-cell {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
 
+    .rank-img {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+    }
+
+    .rank-name {
+        font-weight: 600;
+    }
+</style>
 
 <?php require_once("Include/Footer.php"); ?>

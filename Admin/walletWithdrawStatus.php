@@ -125,6 +125,7 @@ if ($_GET) {
                                         <th>Currency Type</th>
                                         <th>Wallet Address</th>
                                         <th>Withdraw Status</th>
+                                        <th>Wallet Type</th>
                                         <th>Remark</th>
                                         <th>Action Date</th>
                                         <th>Action</th>
@@ -157,11 +158,11 @@ if ($_GET) {
                                             <td><?= $valWithdraw['user_id'] ?></td>
                                             <td><?= $valWithdraw['name'] ?></td>
                                             <td class="text-left"><?= $valWithdraw['date_time'] ?></td>
-                                            <td class="text-danger font-weight-bold"><i class="fa fa-in"></i>
+                                            <td class="text-danger font-weight-bold"><i class="fa fa-usd"></i>
                                                 <?= $valWithdraw['amount'] ?></td>
-                                            <td class="text-primary font-weight-bold"><i class="fa fa-in"></i>
+                                            <td class="text-primary font-weight-bold"><i class="fa fa-usd"></i>
                                                 <?= $valWithdraw['withdrawCharge'] ?></td>
-                                            <td class="text-success font-weight-bold"><i class="fa fa-in"></i>
+                                            <td class="text-success font-weight-bold"><i class="fa fa-usd"></i>
                                                 <?= $valWithdraw['netAmount'] ?></td>
                                             <td><?= $valWithdraw['orderid'] ?></td>
                                             <td>
@@ -175,13 +176,22 @@ if ($_GET) {
 
                                             </td>
                                             <td><?php if ($valWithdraw['released'] == 0)
-                                                echo "Processing";
+                                                echo "<span class='badge badge-warning'>Processing</span>";
                                             else if ($valWithdraw['released'] == 1)
-                                                echo "Released";
+                                                echo "<span class='badge badge-success'>Released </span>";
                                             else if ($valWithdraw['released'] == 2)
-                                                echo "Rejected"; ?>
+                                                echo "<span class='badge badge-danger'>Rejected </span>"; ?>
                                             </td>
-                                            <td><?= $valWithdraw['remarks'] ?></td>
+                                            <td>
+                                                <?php if ($valWithdraw['walletType'] == 1)
+                                                    echo "<span class='badge badge-primary'>Roi Wallet </span>";
+                                                else if ($valWithdraw['walletType'] == 2)
+                                                    echo "<span class='badge badge-success'>Income Wallet </span>";
+                                                ?>
+                                            </td>
+                                            <td>
+                                                <?= $valWithdraw['remarks'] ?>
+                                            </td>
                                             <td><?= $valWithdraw['payment_date'] ?></td>
                                             <td><?php if ($valWithdraw['released'] == 0) { ?><a
                                                         data-id="<?= $valWithdraw['id'] ?>" data-toggle="modal"

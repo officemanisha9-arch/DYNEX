@@ -1,5 +1,5 @@
 <?php
-$queryAccess = mysqli_query($con, "SELECT name,user_id,member_id,topupFlag,wallet,fundWallet,email_id FROM meddolic_user_details WHERE user_id='$_SESSION[member_user_id]'");
+$queryAccess = mysqli_query($con, "SELECT name,user_id,member_id,topupFlag,wallet,fundWallet,roiWallet,email_id FROM meddolic_user_details WHERE user_id='$_SESSION[member_user_id]'");
 if ($valAccess = mysqli_fetch_array($queryAccess)) {
     $userName = $valAccess['name'];
     $userId = $valAccess['user_id'];
@@ -7,6 +7,7 @@ if ($valAccess = mysqli_fetch_array($queryAccess)) {
     $topupFlag = $valAccess['topupFlag'];
     $incomeWallet = $valAccess['wallet'];
     $fundWallet = $valAccess['fundWallet'];
+    $roiWallet = $valAccess['roiWallet'];
     $emailId = $valAccess['email_id'];
 
 } ?>
@@ -48,6 +49,7 @@ if ($valAccess = mysqli_fetch_array($queryAccess)) {
                 <a href="fundRequest">Add Fund</a>
                 <a href="fundTransfer">P2P Transfer</a>
                 <a href="mainToFund">Fund Transfer</a>
+                <a href="fundreceivedHistory">P2P Received History</a>
             </div>
         </div>
         <div>
@@ -85,7 +87,7 @@ if ($valAccess = mysqli_fetch_array($queryAccess)) {
                 <a href="roiIncome">Trading Profit Model</a>
                 <a href="directIncome">Direct referral Bonus </a>
                 <a href="levelIncome">Team Income</a>
-                <a href="binaryIncome">Binary Income</a>
+                <a href="binaryIncome">Matching Income</a>
                 <a href="rewardIncome">Rank & Leadership Income</a>
             </div>
             <div>
